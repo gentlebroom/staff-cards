@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Staff Card</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+
+<div class="page">
+  <div class="card" id="card">
+    <div class="band"></div>
+    <div class="card__photo-wrap" id="photoWrap"></div>
+    <div class="card__body">
+      <h1 class="card__name" id="fldName">Loading…</h1>
+      <p class="card__title" id="fldTitle"></p>
+      <p class="card__org" id="fldOrg"></p>
+
+      <div class="divider"><span class="divider__dot"></span></div>
+
+      <div class="registry">
+        <div class="registry__row">
+          <span class="registry__label">TEL</span>
+          <a class="registry__value" id="fldPhone" href="#"></a>
+        </div>
+        <div class="registry__row">
+          <span class="registry__label">MAIL</span>
+          <a class="registry__value" id="fldEmail" href="#"></a>
+        </div>
+        <div class="registry__row">
+          <span class="registry__label">WEB</span>
+          <a class="registry__value" id="fldWebsite" href="#" target="_blank" rel="noopener"></a>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn--primary" id="btnSave">Save to Contacts</button>
+        <button class="btn btn--ghost" id="btnQr">Show Scan Code</button>
+      </div>
+
+      <div class="qr-seal" id="qrSeal">
+        <div class="qr-seal__inner">
+          <div class="qr-seal__ring">
+            <div class="qr-seal__ring-inner" id="qrTarget"></div>
+          </div>
+          <span class="qr-seal__caption">Scan to view & connect</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card__footer" id="fldFooterOrg">Verified Staff Registry</div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+(function () {
+  const params = new URLSearchParams(window.location.search);
+  const id = params.get('id');
+  const $ = (sel) => document.querySelector(sel);
+
+  function initials(name) {
+    return name.split(' ').filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
+  }
+
+  function renderPhoto(staff) {
+    const wrap = $('#photoWrap');
+    if (staff.photo) {
+      const img = document.createElement('img');
+      img.className = 'card__photo';
+      img.alt = staff.name;
+      img.src = staff.photo;
+      img.onerror = () => {
+        wrap.innerHTML = '';
+        const fb = document.createElement('div');
+        fb.className = 'card__photo-fallback';
+        fb.textContent = initials(staff.name);
+        wrap.appendChild(fb);
+      };
+      wrap.appendChild(img);
+    } else {
+      const fb = document.createElement('div');
+      fb.className = 'card__photo-fallback';
+      fb.textContent = initials(staff.name);
+      wrap.appendChild(fb);
+    }
+  }
+
+  function buildVCard(staff) {
+    const lines = [
+      'BEGIN:VCARD',
+      'VERSION:3.0',
+      `N:${staff.name};;;;`,
+      `FN:${staff.honorific ? staff.honorific + ' ' : ''}${staff.name}`,
+      `ORG:${staff.org}`,
+      `TITLE:${staff.title}`,
+      `TEL;TYPE=CELL:${staff.phone}`,
+      `EMAIL:${staff.email}`,
+      `URL:${staff.website}`,
+      'END:VCARD'
+    ];
+    return lines.join('\r\n');
+  }
+
+  function wireSave(staff) {
+    $('#btnSave').addEventListener('click', () => {
+      const blob = new Blob([buildVCard(staff)], { type: 'text/vcard' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = staff.name.replace(/\s+/g, '_') + '.vcf';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+  }
+
+  function wireQr() {
+    const seal = $('#qrSeal');
+    const btn = $('#btnQr');
+    let rendered = false;
+    btn.addEventListener('click', () => {
+      const open = seal.classList.toggle('is-open');
+      btn.textContent = open ? 'Hide Scan Code' : 'Show Scan Code';
+      if (open && !rendered) {
+        new QRCode(document.getElementById('qrTarget'), {
+          text: window.location.href,
+          width: 140,
+          height: 140,
+          colorDark: '#0F1B16',
+          colorLight: '#F2EFE6',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+        rendered = true;
+      }
+    });
+  }
+
+  function render(staff) {
+    document.title = staff.name + ' — Staff Card';
+    renderPhoto(staff);
+    $('#fldName').textContent = (staff.honorific ? staff.honorific + ' ' : '') + staff.name;
+    $('#fldTitle').textContent = staff.title;
+    $('#fldOrg').textContent = staff.org;
+    $('#fldFooterOrg').textContent = staff.org.split(',')[0] + ' — Verified Staff Registry';
+
+    const phone = $('#fldPhone');
+    phone.textContent = staff.phone;
+    phone.href = 'tel:' + staff.phone.replace(/\s+/g, '');
+
+    const email = $('#fldEmail');
+    email.textContent = staff.email;
+    email.href = 'mailto:' + staff.email;
+
+    const web = $('#fldWebsite');
+    web.textContent = staff.website.replace(/^https?:\/\//, '');
+    web.href = staff.website;
+
+    wireSave(staff);
+    wireQr();
+  }
+
+  function renderNotFound() {
+    $('#card').innerHTML = '<div class="card__body" style="padding-top:40px;">' +
+      '<p class="card__title">Card not found</p>' +
+      '<p class="card__org">Check the link or ask the registry administrator.</p>' +
+      '</div>';
+  }
+
+  if (!id) {
+    renderNotFound();
+  } else {
+    fetch('/staff-data.json')
+      .then(r => r.json())
+      .then(list => {
+        const staff = list.find(s => s.slug === id);
+        if (staff) render(staff); else renderNotFound();
+      })
+      .catch(renderNotFound);
+  }
+})();
+</script>
+</body>
+</html>

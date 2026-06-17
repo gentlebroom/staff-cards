@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Staff Registry — Nigerian Law School</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<div class="directory">
+  <div class="directory__header">
+    <span class="seal-mark">NLS</span>
+    <h1 class="directory__title">Staff Registry</h1>
+  </div>
+  <p class="directory__subtitle">Digital Credentials Directory</p>
+
+  <input class="search" id="search" type="text" placeholder="Search by name or role…">
+
+  <div class="roll" id="roll"></div>
+  <div class="empty-state" id="emptyState" style="display:none;">No matching staff found.</div>
+</div>
+
+<script>
+(function () {
+  function initials(name) {
+    return name.split(' ').filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
+  }
+
+  function rowHtml(staff) {
+    const photo = staff.photo
+      ? `<img class="roll__photo" src="${staff.photo}" alt="${staff.name}" onerror="this.outerHTML='<div class=&quot;roll__photo-fallback&quot;>${initials(staff.name)}</div>'">`
+      : `<div class="roll__photo-fallback">${initials(staff.name)}</div>`;
+    return `
+      <a class="roll__row" href="/staff/${staff.slug}" data-search="${(staff.name + ' ' + staff.title).toLowerCase()}">
+        ${photo}
+        <div class="roll__info">
+          <p class="roll__name">${staff.name}</p>
+          <p class="roll__role">${staff.title}</p>
+        </div>
+        <span class="roll__chevron">›</span>
+      </a>`;
+  }
+
+  fetch('staff-data.json')
+    .then(r => r.json())
+    .then(list => {
+      const roll = document.getElementById('roll');
+      roll.innerHTML = list.map(rowHtml).join('');
+
+      const search = document.getElementById('search');
+      const empty = document.getElementById('emptyState');
+      search.addEventListener('input', () => {
+        const q = search.value.trim().toLowerCase();
+        let visible = 0;
+        roll.querySelectorAll('.roll__row').forEach(row => {
+          const match = row.dataset.search.includes(q);
+          row.style.display = match ? '' : 'none';
+          if (match) visible++;
+        });
+        empty.style.display = visible === 0 ? 'block' : 'none';
+      });
+    })
+    .catch(() => {
+      document.getElementById('roll').innerHTML =
+        '<div class="empty-state">Could not load staff-data.json</div>';
+    });
+})();
+</script>
+</body>
+</html>

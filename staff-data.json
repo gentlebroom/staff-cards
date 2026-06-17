@@ -1,0 +1,24 @@
+[
+  {
+    "slug": "suleiman-olalekan",
+    "honorific": "Mr.",
+    "name": "Suleiman Idris Olalekan",
+    "title": "Director ICT",
+    "org": "Nigerian Law School, Bwari Abuja",
+    "email": "suleiman.olalekan@nigerianlawschool.edu.ng",
+    "phone": "+234 803 066 4241",
+    "website": "https://www.nigerianlawschool.edu.ng",
+    "photo": ""
+  },
+  {
+    "slug": "example-staff",
+    "honorific": "Mrs.",
+    "name": "Example Staff Name",
+    "title": "Registrar",
+    "org": "Nigerian Law School, Augustine Nnamani Campus",
+    "email": "example.staff@nigerianlawschool.edu.ng",
+    "phone": "+234 800 000 0000",
+    "website": "https://www.nigerianlawschool.edu.ng",
+    "photo": ""
+  }
+]
