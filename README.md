@@ -38,7 +38,7 @@ Open `staff-data.json` and add an entry like this:
 ```
 
 Notes:
-- `slug` becomes the URL: `yourdomain.vercel.app/staff/jane-okoye`. Use lowercase, hyphens, no spaces.
+- `slug` becomes the URL: `(https://www.nigerianlawschool.edu.ng/).vercel.app/staff/jane-okoye`. Use lowercase, hyphens, no spaces.
 - `photo` must start with `/` (e.g. `/assets/photos/jane-okoye.jpg`), not a relative path — the
   card page lives at a rewritten URL, so a relative path will break.
 - Leave `"photo": ""` if you don't have one yet — the card automatically shows the
